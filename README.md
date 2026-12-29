@@ -166,7 +166,7 @@ Other measures: `Superhost Listings`, `No Superhost Listings`, `Cumulative %` (P
 
 ## Data Source
 
-> Add your source here, for example: *Inside Airbnb* or the Kaggle dataset you used, with a link.
+[> Data Source ](https://mavenanalytics.io/data-playground/airbnb-listings-reviews)
 
 ---
 
