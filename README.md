@@ -1,97 +1,131 @@
 # Global Airbnb Performance Dashboard
 
-An interactive **Power BI** dashboard analysing Airbnb listings, hosts, ratings and reviews across 10 major cities worldwide. It covers market growth over time, city market share, guest ratings, reviewer behaviour and host trust signals.
+A Power BI dashboard analysing Airbnb listings, hosts, guest ratings and reviews across 10 major cities. The dashboard is organised into three pages: Overview, Ratings and Reviews.
+
+It covers listing growth, city-level market share, pricing, guest satisfaction, reviewer activity and host verification.
 
 ![Overview](Overview.png)
 
----
+## Dataset Overview
 
-## Key Figures
+The dataset contains the following records and attributes:
 
 | Metric | Value |
-|---|---|
+|---|---:|
 | Listings | 279,712 |
 | Cities | 10 |
 | Hosts | 182,024 |
 | Property types | 144 |
 | Reviews | 5.37 million |
 
-Cities covered: Paris, New York, Sydney, Rome, Rio de Janeiro, Istanbul, Mexico City, Bangkok, Cape Town, Hong Kong.
-
----
+**Cities covered:** Paris, New York, Sydney, Rome, Rio de Janeiro, Istanbul, Mexico City, Bangkok, Cape Town and Hong Kong.
 
 ## Dashboard Pages
 
-### 1. Overview: Airbnb's growth story
+### 1. Overview
+
 ![Overview](Overview.png)
 
-- KPI cards for listings, cities, hosts, property types and reviews.
-- Line chart of new listings by host-joined year and room type, annotated with the stages of the business lifecycle: **Introduction, Growth, Maturity, Decline, Reinvention and COVID-19**.
+This page provides an overview of the Airbnb market and its growth over time.
 
-**Insight:** New listings peaked in **2015**. 2016 and 2017 saw a slowdown linked to tighter local regulations, followed by renewed growth from 2018 that was halted by the COVID-19 pandemic. Entire places and private rooms drive almost all of the volume.
+**Visuals and features:**
+- KPI cards showing total listings, cities, hosts, property types and reviews.
+- Line chart showing new listings by host-joined year, split by room type.
+- Business lifecycle annotations covering Introduction, Growth, Maturity, Decline, Reinvention and COVID-19.
 
-### 2. Ratings: Market share and guest satisfaction
+**Key findings:**
+- New listings peaked in 2015.
+- Listing growth slowed in 2016 and 2017, followed by renewed growth from 2018.
+- The COVID-19 pandemic interrupted this growth.
+- Entire places and private rooms account for almost all listing volume.
+
+### 2. Ratings
+
 ![Ratings](Ratings.png)
 
-- **Pareto chart** of listings by city, split into superhost and non-superhost listings, with a cumulative % line.
-- Average price by room type.
-- Ratings matrix (Accuracy, Cleanliness, Communication, Location, Value) by city with colour scale, plus a bookmark toggle between *Overall* and *Detailed* rating views.
+This page compares listing distribution, pricing and guest satisfaction across cities.
 
-**Insights**
-- Paris, New York and Sydney account for almost half of all listings (48.4% cumulative) and 48% of reviews.
-- Paris has the most listings and reviews.
-- Hotel rooms have the highest average price ($800), ahead of entire places ($673), shared rooms ($580) and private rooms ($462).
-- Mexico City and Rio de Janeiro are the best-rated cities. Hong Kong and Istanbul score lowest. Cleanliness and value for money are generally the lowest-scoring metrics.
+**Visuals and features:**
+- Pareto chart showing listings by city, split between superhost and non-superhost listings, with a cumulative percentage line.
+- Average price comparison across room types.
+- Ratings matrix covering Accuracy, Cleanliness, Communication, Location and Value.
+- Conditional formatting to compare rating scores across cities.
+- Bookmark-based toggle between Overall and Detailed rating views.
 
-### 3. Reviews: Reviewer behaviour and trust
+**Key findings:**
+- Paris, New York and Sydney together account for 48.4% of listings and approximately 48% of reviews.
+- Paris has the highest number of listings and reviews.
+- Hotel rooms have the highest average price ($800), followed by entire places ($673), shared rooms ($580) and private rooms ($462).
+- Mexico City and Rio de Janeiro have the highest average ratings, while Hong Kong and Istanbul have the lowest.
+- Cleanliness and value for money generally receive lower scores than the other rating categories.
+
+### 3. Reviews
+
 ![Reviews](Review.png)
 
-- **Review frequency** combo chart: number of reviewers by reviews written, with a cumulative % line.
-- **Seasonality** ribbon chart: share of monthly reviews by city.
-- **Trust shield:** host identity verification vs. profile picture.
+This page examines reviewer activity, monthly review patterns and host verification.
 
-**Insights**
-- 86.3% of reviewers wrote only one review, and 98.8% wrote three or fewer.
-- One reviewer wrote 283 reviews, which could be a data error or a genuine globe-trotter.
-- Paris and Rome dominate review share from April to August, reflecting peak European summer travel. New York rises in November and December.
-- 66.9% of hosts are verified with a profile picture. Only 0.3% are unverified with no profile picture, and 0.1% are verified without one.
+**Visuals and features:**
+- Review frequency combination chart showing the number of reviewers by the number of reviews written, along with a cumulative percentage line.
+- Ribbon chart showing the monthly share of reviews by city.
+- Host verification breakdown comparing identity verification and profile picture availability.
 
----
+**Key findings:**
+- 86.3% of reviewers wrote only one review.
+- 98.8% of reviewers wrote three or fewer reviews.
+- The highest individual review count is 283.
+- Paris and Rome account for a larger share of reviews between April and August.
+- New York's review share increases during November and December.
+- 66.9% of hosts are verified and have a profile picture.
+- 0.3% of hosts are unverified and have no profile picture, while 0.1% are verified without a profile picture.
 
 ## Data Model
 
-Two related tables:
+The Power BI data model contains two related tables.
 
 | Table | Description |
 |---|---|
-| `Listings` | One row per listing: city, room type, property type, price, host details (superhost, identity verified, profile picture, host since) and review scores |
-| `Reviews` | One row per review: `review_id`, `listing_id`, `reviewer_id`, date |
+| `Listings` | One row per listing, containing city, room type, property type, price, host information, verification status, host joining date and review scores. |
+| `Reviews` | One row per review, containing `review_id`, `listing_id`, `reviewer_id` and review date. |
 
-Relationship: `Listings[listing_id]` to `Reviews[listing_id]`.
+**Relationship:**
 
----
+`Listings[listing_id]` → `Reviews[listing_id]`
 
-## Key DAX
+The relationship connects each listing to its associated reviews.
 
-**Reviewers** (unique reviewers in the current filter context)
+## DAX Measures and Calculations
+
+The dashboard uses DAX measures and calculated columns for reviewer analysis, cumulative percentages, pricing and ratings.
+
+### Reviewer Count
+
+Counts unique reviewers within the current filter context.
+
 ```dax
-Reviewers = 
+Reviewers =
 DISTINCTCOUNT( Reviews[reviewer_id] )
 ```
 
-**Reviews per Reviewer** (calculated column in `Reviews`)
+### Reviews per Reviewer
+
+Calculated column in the `Reviews` table. Counts the total reviews written by each reviewer.
+
 ```dax
-Reviews per Reviewer = 
+Reviews per Reviewer =
 CALCULATE(
     COUNT( Reviews[review_id] ),
     ALLEXCEPT( Reviews, Reviews[reviewer_id] )
 )
 ```
 
-**Cumulative Reviewers** (reviewers who wrote N reviews or fewer)
+### Cumulative Reviewers
+
+Calculates the number of unique reviewers who have written the current number of reviews or fewer.
+
 ```dax
-Cumulative Reviewers = 
-VAR CurrentReviews = 
+Cumulative Reviewers =
+VAR CurrentReviews =
     MAX( Reviews[Reviews per Reviewer] )
 RETURN
 CALCULATE(
@@ -103,9 +137,12 @@ CALCULATE(
 )
 ```
 
-**Show in Review Frequency Chart** (keeps the X-axis to 1 to 6 reviews plus heavy reviewers)
+### Show in Review Frequency Chart
+
+Calculated column used to control the X-axis of the review frequency chart. It retains reviewers with 1–6 reviews and those with more than 85 reviews.
+
 ```dax
-Show in Review Frequency Chart = 
+Show in Review Frequency Chart =
 IF(
     Reviews[Reviews per Reviewer] <= 6
         || Reviews[Reviews per Reviewer] > 85,
@@ -114,18 +151,27 @@ IF(
 )
 ```
 
-**% of Total Reviewers**
+### Percentage of Total Reviewers
+
+Calculates the percentage of reviewers relative to the total number of reviewers.
+
 ```dax
-% of Total Reviewers = 
+% of Total Reviewers =
 DIVIDE(
     DISTINCTCOUNT( Reviews[reviewer_id] ),
-    CALCULATE( DISTINCTCOUNT( Reviews[reviewer_id] ), ALL( Reviews ) )
+    CALCULATE(
+        DISTINCTCOUNT( Reviews[reviewer_id] ),
+        ALL( Reviews )
+    )
 )
 ```
 
-**% of Monthly Reviews** (city share of reviews within the selected cities)
+### Percentage of Monthly Reviews
+
+Calculates each city's share of reviews within the selected cities.
+
 ```dax
-% of Monthly Reviews = 
+% of Monthly Reviews =
 DIVIDE(
     [Total Reviews],
     CALCULATE(
@@ -135,50 +181,58 @@ DIVIDE(
 )
 ```
 
-**Rating metric** (one measure per score: Accuracy, Cleanliness, Communication, Location, Value)
+### Rating Metric
+
+The following pattern is used for the individual rating measures: Accuracy, Cleanliness, Communication, Location and Value.
+
 ```dax
-Value = 
+Value =
 AVERAGE( Listings[review_scores_value] )
 ```
 
-Other measures: `Superhost Listings`, `No Superhost Listings`, `Cumulative %` (Pareto line), `Avg Price`, `Avg Rating`, and the host trust percentages (`Verified_Profile %`, `Verified_NoProfile %`, `NotVerified_Profile %`, `NotVerified_NoProfile %`).
+Other measures used in the dashboard include:
 
----
+- `Superhost Listings`
+- `No Superhost Listings`
+- `Cumulative %`
+- `Avg Price`
+- `Avg Rating`
+- `Verified_Profile %`
+- `Verified_NoProfile %`
+- `NotVerified_Profile %`
+- `NotVerified_NoProfile %`
 
-## Techniques Used
+## Power BI Techniques Used
 
-- Combo charts with a secondary axis (Pareto and review frequency)
-- Cumulative distribution measures using `CALCULATE`, `FILTER` and `ALL`
-- A calculated column plus visual-level filter to focus the X-axis
-- Ribbon chart for seasonality
-- Bookmarks and buttons for switching between Overall and Detailed ratings
-- Conditional formatting (colour scales) in the ratings matrix
-- Custom layout, Airbnb colour theme and annotated insights
+- Combo charts with secondary axes for Pareto and review frequency analysis.
+- Cumulative calculations using `CALCULATE`, `FILTER` and `ALL`.
+- Calculated columns and visual-level filters for controlling chart categories.
+- Ribbon charts for monthly seasonality analysis.
+- Bookmarks and buttons for switching between rating views.
+- Conditional formatting with colour scales in matrix visuals.
+- Custom report layout, Airbnb-inspired colour palette and annotations to explain key findings.
 
----
+## Tools and Technologies
 
-## Tools
-
-- Power BI Desktop
-- DAX
-
----
+- **Power BI Desktop:** Data modelling, report development and visualisation.
+- **DAX:** Measures, calculated columns, filter context and cumulative calculations.
 
 ## Data Source
 
-[> Data Source ](https://mavenanalytics.io/data-playground/airbnb-listings-reviews)
+The dataset is available on Maven Analytics Data Playground:
 
----
+[Airbnb Listings and Reviews Dataset](https://mavenanalytics.io/data-playground/airbnb-listings-reviews)
 
-## How to Use
+## How to Open the Dashboard
 
-1. Download `Airbnb Dashboard.pbix` from this repository (if included).
-2. Open it in Power BI Desktop.
-3. Use the page tabs at the bottom (Overview, Ratings, Reviews) and the buttons on each page to explore.
+1. Clone or download this repository.
+2. Locate `Airbnb Dashboard.pbix` in the project folder.
+3. Open the file using Power BI Desktop.
+4. Navigate through the Overview, Ratings and Reviews pages using the tabs at the bottom.
+5. Use the available buttons and report interactions to explore the visuals.
 
----
+**Note:** The Power BI file must be included in the repository to open and interact with the dashboard. `Overview.png`, `Ratings.png` and `Review.png` are used as report screenshots in this README.
 
 ## Author
 
-Tanmay Wadekar
-
+**Tanmay Wadekar**
